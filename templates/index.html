@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Freight Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="brand">
+    <svg width="28" height="20" viewBox="0 0 60 24">
+      <rect x="0" y="3" width="42" height="17" rx="2" fill="#162032" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="42" y="7" width="16" height="12" rx="1.5" fill="#162032" stroke="#38bdf8" stroke-width="1.3"/>
+      <circle cx="10" cy="22" r="3" fill="#38bdf8"/>
+      <circle cx="32" cy="22" r="3" fill="#38bdf8"/>
+      <circle cx="52" cy="22" r="3" fill="#38bdf8"/>
+    </svg>
+    <span class="brand-name">FREIGHT PLANNER</span>
+  </div>
+  <nav class="header-nav">
+    <button class="tab-btn active" data-tab="plan">🚛 Planejamento</button>
+    <button class="tab-btn"        data-tab="packages">📦 Embalagens</button>
+    <button class="tab-btn"        data-tab="vehicles">🛠️ Veículos</button>
+  </nav>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ══ TAB PLANEJAMENTO ══ -->
+  <div id="tab-plan" class="tab-pane active">
+    <div class="plan-layout">
+
+      <!-- LEFT PANEL -->
+      <aside class="left-panel">
+        <div class="panel-scroll">
+
+          <!-- Stats -->
+          <section class="p-section">
+            <div class="stats-grid">
+              <div class="stat-card"><div class="stat-lbl">Volumes</div>   <div class="stat-val" id="sn">0</div></div>
+              <div class="stat-card"><div class="stat-lbl">Peso</div>      <div class="stat-val" id="stw">0<span>kg</span></div></div>
+              <div class="stat-card"><div class="stat-lbl">Ocupação</div>  <div class="stat-val" id="svp">0<span>%</span></div></div>
+              <div class="stat-card"><div class="stat-lbl">Livre</div>     <div class="stat-val" id="sfr">100<span>%</span></div></div>
+            </div>
+            <div id="gauges" class="hidden">
+              <div class="gauge-wrap"><div class="gauge-row"><span>Peso bruto</span>     <span id="gtw-v" class="gv">—</span></div><div class="gauge-bg"><div id="gtw" class="gauge-fill" style="--c:#2a9d8f"></div></div></div>
+              <div class="gauge-wrap"><div class="gauge-row"><span>Eixo dianteiro</span><span id="gfl-v" class="gv">—</span></div><div class="gauge-bg"><div id="gfl" class="gauge-fill" style="--c:#38bdf8"></div></div></div>
+              <div class="gauge-wrap"><div class="gauge-row"><span>Eixo traseiro</span> <span id="grl-v" class="gv">—</span></div><div class="gauge-bg"><div id="grl" class="gauge-fill" style="--c:#a78bfa"></div></div></div>
+              <div class="gauge-wrap">
+                <div class="gauge-row"><span>Balanço lateral</span><span id="gbal-v" class="gv">—</span></div>
+                <div class="bal-bg"><div id="gbal" class="bal-fill"></div><div class="bal-mid"></div></div>
+                <div class="bal-labels"><span id="bal-l">Esq 50%</span><span id="bal-r">Dir 50%</span></div>
+              </div>
+              <div id="cog-txt" class="cog-txt"></div>
+            </div>
+          </section>
+
+          <!-- Add volume form -->
+          <section class="p-section">
+            <div class="section-hd">+ Adicionar Volume</div>
+
+            <div class="seg-ctrl" id="type-seg">
+              <button class="seg-btn active" data-v="pkg">Embalagem</button>
+              <button class="seg-btn"        data-v="custom">Personalizado</button>
+            </div>
+
+            <div id="wrap-pkg">
+              <label class="lbl">Embalagem</label>
+              <select id="sel-pkg" class="inp"></select>
+              <div id="pkg-hint" class="hint-line"></div>
+            </div>
+
+            <div id="wrap-custom" class="hidden">
+              <div class="g3">
+                <div><label class="lbl">L cm</label><input type="number" id="cW" class="inp" placeholder="0" min="1"/></div>
+                <div><label class="lbl">A cm</label><input type="number" id="cH" class="inp" placeholder="0" min="1"/></div>
+                <div><label class="lbl">P cm</label><input type="number" id="cD" class="inp" placeholder="0" min="1"/></div>
+              </div>
+            </div>
+
+            
+            <div class="g2">
+              <div>
+                <label class="lbl">Quantidade</label>
+                <input type="number" id="fQty" class="inp" value="1" min="1"/>
+              </div>
+              <div>
+                <label class="lbl">Peso líq. kg</label>
+                <input type="number" id="fNet" class="inp" value="0" min="0" step="0.1"/>
+              </div>
+              <div>
+                <label class="lbl">Empilhar até (níveis)</label>
+                <input type="number" id="fMaxLevels" class="inp" placeholder="ex: 2" min="1"/>
+              </div>
+            </div>
+
+
+            <div class="tog-card" id="togStk" data-on="1">
+              <div class="tog-sw"><div class="tog-k"></div></div>
+              <div><div class="tog-lbl" id="stkLbl">Empilhável</div><div class="tog-sub" id="stkSub">Permite volumes acima</div></div>
+            </div>
+            <div class="tog-card tog-green" id="togRot" data-on="1">
+              <div class="tog-sw tog-sw-green"><div class="tog-k"></div></div>
+              <div><div class="tog-lbl tog-lbl-green" id="rotLbl">Rotações 3D (6 eixos)</div></div>
+            </div>
+            <!-- Toggle: Mostrar rótulos no 3D -->
+            <div class="tog-card" id="togLabels" data-on="1" title="Alternar exibição dos nomes no 3D (atalho: L)">
+              <div class="tog-sw"><div class="tog-k"></div></div>
+              <div>
+                <div class="tog-lbl" id="lblLbl">Exibir rótulos no 3D</div>
+                <div class="tog-sub" id="lblSub">Mostra o nome de cada caixa</div>
+              </div>
+            </div>
+
+            <div id="add-warn" class="warn-box hidden"></div>
+            <button id="btnAdd" class="btn-primary w-full">▶ Adicionar à carga</button>
+          </section>
+
+          <!-- Manual edit (shows when box selected) -->
+          <section class="p-section edit-sec hidden" id="editSec">
+            <div class="edit-hdr">
+              <span class="edit-ttl" id="editTtl">✎ Volume</span>
+              <button id="btnRemove" class="btn-danger-sm">Remover</button>
+            </div>
+            <div class="seg-ctrl" id="edit-seg">
+              <button class="seg-btn active" data-etab="pos">Posição</button>
+              <button class="seg-btn"        data-etab="dims">Dimensões</button>
+              <button class="seg-btn"        data-etab="props">Props</button>
+            </div>
+
+            <!-- pos -->
+            <div class="etab active" id="etab-pos">
+              <div class="g3">
+                <div><label class="lbl">X cm</label><input type="number" id="eX" class="inp"/></div>
+                <div><label class="lbl">Y cm</label><input type="number" id="eY" class="inp"/></div>
+                <div><label class="lbl">Z cm</label><input type="number" id="eZ" class="inp"/></div>
+              </div>
+              <div class="btn-row">
+                <button id="btnAPos"  class="btn-teal f1">✓ Mover</button>
+                <button id="btnSnap"  class="btn-teal f1">⬇ Snap chão</button>
+              </div>
+              <div class="hint-txt">💡 Alt + arrastar no 3D para mover</div>
+            </div>
+
+            <!-- dims -->
+            <div class="etab hidden" id="etab-dims">
+              <div class="g3">
+                <div><label class="lbl">L cm</label><input type="number" id="eW" class="inp"/></div>
+                <div><label class="lbl">A cm</label><input type="number" id="eH" class="inp"/></div>
+                <div><label class="lbl">P cm</label><input type="number" id="eD" class="inp"/></div>
+              </div>
+              <button id="btnADims" class="btn-teal w-full mb10">✓ Aplicar dimensões</button>
+              <label class="lbl">Rotação rápida</label>
+              <div class="rot-grid" id="rotBtns"></div>
+            </div>
+
+            <!-- props -->
+            <div class="etab hidden" id="etab-props">
+              <div class="mb10"><label class="lbl">Peso líquido kg</label><input type="number" id="eNet" class="inp" min="0" step="0.1"/></div>
+              <div class="tog-card" id="togEStk" data-on="1">
+                <div class="tog-sw"><div class="tog-k"></div></div>
+                <div><div class="tog-lbl" id="estkLbl">Empilhável</div></div>
+              </div>
+              <button id="btnAProps" class="btn-teal w-full">✓ Salvar</button>
+              <div id="propsInfo" class="props-info"></div>
+            </div>
+          </section>
+
+          <!-- Volume list -->
+          <section class="p-section">
+            <div class="list-hdr">
+              <span class="section-hd mb0" id="volCount">Volumes (0)</span>
+              <button id="btnClear" class="btn-danger-sm hidden">Limpar tudo</button>
+            </div>
+            <div id="volList"><div class="empty-msg">Nenhum volume adicionado</div></div>
+          </section>
+
+        </div><!-- /panel-scroll -->
+      </aside>
+
+      <!-- 3D VIEWPORT -->
+      <div class="viewport" id="viewport">
+        <canvas id="cv"></canvas>
+        <div class="ov ov-tl">
+          <div class="ov-title" id="ov-name">Caminhão</div>
+          <div id="ov-size">—</div>
+          <div id="ov-max">—</div>
+          <div class="ov-hint">— eixos &nbsp;● CoG &nbsp;⊘ não empilh.</div>
+        </div>
+        <div class="ov ov-br">
+          <div class="ov-title">Controles</div>
+          <div>Arr. esq → Girar &nbsp; Dir → Pan</div>
+          <div>Scroll → Zoom</div>
+          <div>Click → Selecionar</div>
+          <div class="ov-warn">Alt + drag → Mover caixa</div>
+        </div>
+      </div>
+
+    </div><!-- /plan-layout -->
+  </div><!-- /tab-plan -->
+
+  <!-- ══ TAB EMBALAGENS ══ -->
+  <div id="tab-packages" class="tab-pane hidden">
+    <div class="pkg-page">
+      <div class="section-hd">Cadastro de Embalagens</div>
+      <div class="card mb16">
+        <div class="g5">
+          <div><label class="lbl">Nome</label>   <input type="text"   id="pName" class="inp" placeholder="Nome..."/></div>
+          <div><label class="lbl">L cm</label>   <input type="number" id="pW"    class="inp" placeholder="0"/></div>
+          <div><label class="lbl">A cm</label>   <input type="number" id="pH"    class="inp" placeholder="0"/></div>
+          <div><label class="lbl">P cm</label>   <input type="number" id="pD"    class="inp" placeholder="0"/></div>
+          <div><label class="lbl">Tara kg</label><input type="number" id="pTare" class="inp" placeholder="0"/></div>
+        </div>
+        <div class="btn-row mt8">
+          <button id="btnSavePkg"   class="btn-primary">+ Adicionar</button>
+          <button id="btnCancelPkg" class="btn-secondary hidden">Cancelar</button>
+        </div>
+      </div>
+      <div id="pkgList"></div>
+    </div>
+  </div>
+
+  <!-- ══ TAB VEÍCULOS ══ -->
+  <div id="tab-vehicles" class="tab-pane hidden">
+    <div class="pkg-page">
+      <div class="section-hd">Cadastro de Veículos</div>
+      <div class="card mb16">
+        <div class="g5">
+          <div><label class="lbl">Nome</label>         <input type="text"   id="vName" class="inp" placeholder="Ex: Truck 6x2"/></div>
+          <div><label class="lbl">L cm</label>         <input type="number" id="vW"    class="inp" placeholder="0" min="1"/></div>
+          <div><label class="lbl">A cm</label>         <input type="number" id="vH"    class="inp" placeholder="0" min="1"/></div>
+          <div><label class="lbl">P cm</label>         <input type="number" id="vD"    class="inp" placeholder="0" min="1"/></div>
+          <div><label class="lbl">Peso máx kg</label>  <input type="number" id="vMax"  class="inp" placeholder="0" min="0"/></div>
+        </div>
+        <div class="g3">
+          <div><label class="lbl">Eixo dianteiro kg</label><input type="number" id="vF" class="inp" placeholder="0" min="0"/></div>
+          <div><label class="lbl">Eixo traseiro kg</label> <input type="number" id="vR" class="inp" placeholder="0" min="0"/></div>
+          <div style="display:flex;align-items:end;gap:8px;">
+            <button id="btnSaveVeh"   class="btn-primary"  style="flex:1;">+ Salvar</button>
+            <button id="btnCancelVeh" class="btn-secondary hidden">Cancelar</button>
+          </div>
+        </div>
+      </div>
+      <div class="section-hd">Lista</div>
+      <div id="vehList"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // Pass truck constants to JS (veículo selecionado no backend)
+  const TRUCK = {{ truck | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/canvas3d.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
